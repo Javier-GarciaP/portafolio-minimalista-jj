@@ -305,9 +305,11 @@ const groups = [t.actions, t.social, t.projects];
 <style>
   .kbd-trigger {
     position: fixed;
-    left: 50%;
+    inset-inline: 0;
     bottom: 1.15rem;
-    transform: translateX(-50%);
+    width: fit-content;
+    max-width: calc(100% - 2rem);
+    margin-inline: auto;
     z-index: 40;
     display: inline-flex;
     align-items: center;
