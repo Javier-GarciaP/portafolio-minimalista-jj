@@ -1,18 +1,36 @@
 ---
 import type { Lang } from "@/data/profile";
-import { UI_TEXT } from "@/data/profile";
+import { PROFILE, UI_TEXT } from "@/data/profile";
 
 interface Props {
   lang?: Lang;
   title?: string;
   description?: string;
+  image?: string;
+  type?: "website" | "article";
+  esHref?: string;
+  enHref?: string;
+  structuredData?: Record<string, unknown>;
 }
 
 const {
   lang = "es",
   title = UI_TEXT[lang].pageTitle,
   description = UI_TEXT[lang].pageDescription,
+  image = "/og-image.png",
+  type = "website",
+  esHref = "/",
+  enHref = "/en/",
+  structuredData,
 } = Astro.props;
+
+const siteUrl = Astro.site ?? new URL("https://portafolio-minimalista-jj.vercel.app");
+const canonicalUrl = new URL(Astro.url.pathname, siteUrl).toString();
+const esUrl = new URL(esHref, siteUrl).toString();
+const enUrl = new URL(enHref, siteUrl).toString();
+const ogImageUrl = new URL(image, siteUrl).toString();
+const ogLocale = lang === "en" ? "en_US" : "es_VE";
+const ogLocaleAlt = lang === "en" ? "es_VE" : "en_US";
 ---
 
 <!doctype html>
@@ -21,9 +39,38 @@ const {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <meta name="author" content={PROFILE.name} />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#111113" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="es" href={esUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="x-default" href={esUrl} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={PROFILE.name} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:locale:alternate" content={ogLocaleAlt} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
+    {
+      structuredData && (
+        <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+      )
+    }
     <script is:inline>
       (function () {
         try {

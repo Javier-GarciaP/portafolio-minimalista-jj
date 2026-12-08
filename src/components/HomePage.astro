@@ -1,5 +1,5 @@
 ---
-import type { Lang } from "@/data/profile";
+import { PROFILE, type Lang } from "@/data/profile";
 import Layout from "@/layouts/Layout.astro";
 import TopControls from "@/components/TopControls.astro";
 import Intro from "@/components/Intro.astro";
@@ -17,9 +17,37 @@ interface Props {
 
 const { lang } = Astro.props;
 const otherLangHref = lang === "es" ? "/en/" : "/";
+const siteUrl = (Astro.site ?? new URL("https://portafolio-minimalista-jj.vercel.app")).toString();
+
+const personSchema = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: PROFILE.name,
+  alternateName: PROFILE.handle,
+  jobTitle: PROFILE.headline[lang],
+  url: siteUrl,
+  email: `mailto:${PROFILE.email}`,
+  sameAs: [
+    PROFILE.socials.github,
+    PROFILE.socials.instagram,
+    PROFILE.socials.tiktok,
+  ],
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "San Cristóbal",
+    addressRegion: "Táchira",
+    addressCountry: "VE",
+  },
+  alumniOf: {
+    "@type": "CollegeOrUniversity",
+    name: PROFILE.education.institution,
+    url: PROFILE.education.url,
+  },
+  knowsAbout: PROFILE.technologies.map((tech) => tech.name),
+};
 ---
 
-<Layout lang={lang}>
+<Layout lang={lang} esHref="/" enHref="/en/" structuredData={personSchema}>
   <main class="page-shell">
     <TopControls lang={lang} esHref="/" enHref="/en/" />
     <Intro lang={lang} />

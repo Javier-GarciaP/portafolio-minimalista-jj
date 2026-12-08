@@ -55,6 +55,11 @@ describe("Datos del portafolio y CV", () => {
     const last = PROJECTS[PROJECTS.length - 1];
     assert.equal(getNextProject(last.slug).slug, PROJECTS[0].slug);
   });
+
+  it("incluye los archivos públicos base de SEO (og-image y robots.txt)", () => {
+    assert.ok(existsSync(resolve(process.cwd(), "public", "og-image.png")));
+    assert.ok(existsSync(resolve(process.cwd(), "public", "robots.txt")));
+  });
 });
 
 describe("Lógica del quiz de contacto", () => {
