@@ -47,4 +47,4 @@ npm run preview    # Previsualizar el build local
 
 ## Despliegue
 
-El sitio genera salida estática (`dist/`) lista para **Vercel** (detecta Astro automáticamente). La URL base se configura en `astro.config.mjs` usando `SITE_URL`, `VERCEL_PROJECT_PRODUCTION_URL` o `https://portafolio-minimalista-jj.vercel.app` por defecto.
+El sitio genera salida estática (`dist/`) desplegada en **Vercel**: [josejavier.dev](https://josejavier.dev). La URL base se configura en `astro.config.mjs` usando `SITE_URL` o `https://josejavier.dev` por defecto.

@@ -21,7 +21,7 @@ function buildUrlEntry(site: URL, esPath: string, enPath: string, priority: stri
 }
 
 export const GET: APIRoute = ({ site }) => {
-  const baseUrl = site ?? new URL("https://portafolio-minimalista-jj.vercel.app");
+  const baseUrl = site ?? new URL("https://josejavier.dev");
 
   const entries = [
     buildUrlEntry(baseUrl, "/", "/en/", "1.0"),

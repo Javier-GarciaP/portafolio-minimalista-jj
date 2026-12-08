@@ -24,7 +24,7 @@ const {
   structuredData,
 } = Astro.props;
 
-const siteUrl = Astro.site ?? new URL("https://portafolio-minimalista-jj.vercel.app");
+const siteUrl = Astro.site ?? new URL("https://josejavier.dev");
 const canonicalUrl = new URL(Astro.url.pathname, siteUrl).toString();
 const esUrl = new URL(esHref, siteUrl).toString();
 const enUrl = new URL(enHref, siteUrl).toString();
