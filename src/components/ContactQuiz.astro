@@ -1,0 +1,510 @@
+---
+import { PROFILE, UI_TEXT, type Lang } from "@/data/profile";
+import { QUIZ_COPY } from "@/lib/contactQuiz";
+import Seccion from "./Seccion.astro";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = UI_TEXT[lang];
+const copy = QUIZ_COPY[lang];
+---
+
+<Seccion titulo={t.sections.contact} id="contacto" className="no-print">
+  <!-- Estado cerrado por defecto -->
+  <div class="quiz-cta" id="quiz-cta">
+    <div class="quiz-cta-text">
+      <h3>{t.contactCta.title}</h3>
+      <p>{t.contactCta.subtitle}</p>
+    </div>
+    <button type="button" class="btn-primary" id="btn-start-quiz">
+      <span>{t.contactCta.button}</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 12h14"></path>
+        <path d="m12 5 7 7-7 7"></path>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Quiz desplegable interactivo -->
+  <div
+    class="quiz-panel"
+    id="quiz-panel"
+    hidden
+    data-lang={lang}
+    data-whatsapp={PROFILE.whatsappNumber}
+    data-email={PROFILE.email}
+    data-email-subject={copy.emailSubject}
+  >
+    <div class="quiz-header">
+      <h3 id="quiz-step-title">{copy.steps[0].title}</h3>
+      <button type="button" class="quiz-close" id="quiz-close" aria-label={copy.close} title={copy.close}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M18 6 6 18"></path>
+          <path d="m6 6 12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Paso 1: Necesidad -->
+    <div class="quiz-step" data-step="0">
+      {
+        copy.needs.map((opt) => (
+          <button type="button" class="quiz-option" data-field="need" data-value={opt.id} data-label={opt.label}>
+            <span>{opt.label}</span>
+            <span class="opt-arrow" aria-hidden="true">›</span>
+          </button>
+        ))
+      }
+    </div>
+
+    <!-- Paso 2: Etapa -->
+    <div class="quiz-step" data-step="1" hidden>
+      {
+        copy.stages.map((opt) => (
+          <button type="button" class="quiz-option" data-field="stage" data-value={opt.id} data-label={opt.label}>
+            <span>{opt.label}</span>
+            <span class="opt-arrow" aria-hidden="true">›</span>
+          </button>
+        ))
+      }
+    </div>
+
+    <!-- Paso 3: Plazo -->
+    <div class="quiz-step" data-step="2" hidden>
+      {
+        copy.timelines.map((opt) => (
+          <button type="button" class="quiz-option" data-field="timeline" data-value={opt.id} data-label={opt.label}>
+            <span>{opt.label}</span>
+            <span class="opt-arrow" aria-hidden="true">›</span>
+          </button>
+        ))
+      }
+    </div>
+
+    <!-- Paso 4: Nombre, nota y envío -->
+    <div class="quiz-step" data-step="3" hidden>
+      <div class="quiz-fields">
+        <label class="field-group">
+          <span>{copy.nameLabel}</span>
+          <input type="text" id="quiz-name" placeholder={copy.namePlaceholder} />
+        </label>
+        <label class="field-group">
+          <span>{copy.noteLabel}</span>
+          <textarea id="quiz-note" rows="2" placeholder={copy.notePlaceholder}></textarea>
+        </label>
+      </div>
+
+      <pre class="quiz-summary" id="quiz-summary"></pre>
+
+      <div class="quiz-send-actions">
+        <a id="quiz-wa-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary btn-full">
+          {copy.sendWhatsapp}
+        </a>
+        <a id="quiz-mail-link" href="#" class="btn-secondary btn-full">
+          {copy.sendEmail}
+        </a>
+      </div>
+    </div>
+
+    <div class="quiz-nav">
+      <button type="button" class="quiz-nav-btn" id="quiz-back" hidden>{copy.back}</button>
+      <button type="button" class="quiz-nav-btn" id="quiz-reset">{copy.reset}</button>
+    </div>
+  </div>
+</Seccion>
+
+<script>
+  const cta = document.getElementById("quiz-cta");
+  const panel = document.getElementById("quiz-panel");
+  const startBtn = document.getElementById("btn-start-quiz");
+  const closeBtn = document.getElementById("quiz-close");
+  const backBtn = document.getElementById("quiz-back");
+  const resetBtn = document.getElementById("quiz-reset");
+  const titleEl = document.getElementById("quiz-step-title");
+  const summaryEl = document.getElementById("quiz-summary");
+  const nameInput = document.getElementById("quiz-name") as HTMLInputElement | null;
+  const noteInput = document.getElementById("quiz-note") as HTMLTextAreaElement | null;
+  const waLink = document.getElementById("quiz-wa-link") as HTMLAnchorElement | null;
+  const mailLink = document.getElementById("quiz-mail-link") as HTMLAnchorElement | null;
+
+  const steps = Array.from(document.querySelectorAll<HTMLElement>(".quiz-step"));
+  const options = Array.from(document.querySelectorAll<HTMLButtonElement>(".quiz-option"));
+
+  const lang = panel?.dataset.lang === "en" ? "en" : "es";
+  const whatsappNumber = panel?.dataset.whatsapp ?? "584247389312";
+  const emailAddress = panel?.dataset.email ?? "josejaviergarciap123@gmail.com";
+  const emailSubject = panel?.dataset.emailSubject ?? "Contacto desde portafolio";
+
+  const stepTitles =
+    lang === "en"
+      ? [
+          "Step 1 of 4 · What do you need?",
+          "Step 2 of 4 · Where are you right now?",
+          "Step 3 of 4 · Priority or timeline",
+          "Step 4 of 4 · Summary ready",
+        ]
+      : [
+          "Paso 1 de 4 · ¿Qué necesitas?",
+          "Paso 2 de 4 · ¿En qué punto estás?",
+          "Paso 3 de 4 · Prioridad o plazo",
+          "Paso 4 de 4 · Resumen listo",
+        ];
+
+  let currentStep = 0;
+  const answers: Record<string, { value: string; label: string }> = {};
+
+  function buildMessage() {
+    const name = nameInput?.value.trim() ?? "";
+    const note = noteInput?.value.trim() ?? "";
+    const need = answers.need?.label ?? "";
+    const stage = answers.stage?.label ?? "";
+    const timeline = answers.timeline?.label ?? "";
+
+    const lines: string[] = [];
+    if (lang === "en") {
+      lines.push(
+        name
+          ? `Hi José Javier, I'm ${name}. Reaching out from your portfolio:`
+          : "Hi José Javier, reaching out from your portfolio:"
+      );
+      if (need) lines.push(`• Need: ${need}`);
+      if (stage) lines.push(`• Stage: ${stage}`);
+      if (timeline) lines.push(`• Timeline: ${timeline}`);
+      if (note) lines.push(`• Note: ${note}`);
+    } else {
+      lines.push(
+        name
+          ? `Hola José Javier, soy ${name}. Te escribo desde tu portafolio:`
+          : "Hola José Javier, te escribo desde tu portafolio:"
+      );
+      if (need) lines.push(`• Necesidad: ${need}`);
+      if (stage) lines.push(`• Etapa: ${stage}`);
+      if (timeline) lines.push(`• Plazo: ${timeline}`);
+      if (note) lines.push(`• Nota: ${note}`);
+    }
+    return lines.join("\n");
+  }
+
+  function refreshSummary() {
+    const msg = buildMessage();
+    if (summaryEl) summaryEl.textContent = msg;
+    if (waLink) {
+      waLink.href = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`;
+    }
+    if (mailLink) {
+      mailLink.href = `mailto:${emailAddress}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(msg)}`;
+    }
+  }
+
+  function showStep(idx: number) {
+    currentStep = Math.max(0, Math.min(idx, steps.length - 1));
+    steps.forEach((s, i) => {
+      s.hidden = i !== currentStep;
+    });
+    if (titleEl) titleEl.textContent = stepTitles[currentStep];
+    if (backBtn) backBtn.hidden = currentStep === 0;
+    if (currentStep === 3) refreshSummary();
+  }
+
+  function openQuiz(preselectedNeed?: string) {
+    if (!cta || !panel) return;
+    cta.hidden = true;
+    panel.hidden = false;
+
+    if (preselectedNeed) {
+      const match = options.find(
+        (o) => o.dataset.field === "need" && o.dataset.value === preselectedNeed
+      );
+      if (match) {
+        answers.need = {
+          value: preselectedNeed,
+          label: match.dataset.label ?? preselectedNeed,
+        };
+        markSelected("need", preselectedNeed);
+        showStep(1);
+      } else {
+        showStep(0);
+      }
+    } else {
+      showStep(0);
+    }
+
+    panel.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function closeQuiz() {
+    if (!cta || !panel) return;
+    panel.hidden = true;
+    cta.hidden = false;
+  }
+
+  function markSelected(field: string, value: string) {
+    options.forEach((o) => {
+      if (o.dataset.field === field) {
+        o.classList.toggle("is-selected", o.dataset.value === value);
+      }
+    });
+  }
+
+  startBtn?.addEventListener("click", () => openQuiz());
+  closeBtn?.addEventListener("click", closeQuiz);
+  backBtn?.addEventListener("click", () => showStep(currentStep - 1));
+  resetBtn?.addEventListener("click", () => {
+    delete answers.need;
+    delete answers.stage;
+    delete answers.timeline;
+    options.forEach((o) => o.classList.remove("is-selected"));
+    if (nameInput) nameInput.value = "";
+    if (noteInput) noteInput.value = "";
+    showStep(0);
+  });
+
+  options.forEach((opt) => {
+    opt.addEventListener("click", () => {
+      const field = opt.dataset.field;
+      const value = opt.dataset.value;
+      const label = opt.dataset.label;
+      if (!field || !value || !label) return;
+      answers[field] = { value, label };
+      markSelected(field, value);
+      showStep(currentStep + 1);
+    });
+  });
+
+  nameInput?.addEventListener("input", refreshSummary);
+  noteInput?.addEventListener("input", refreshSummary);
+
+  window.addEventListener("portfolio:open-quiz", () => openQuiz());
+
+  // Si llega desde el CTA de un proyecto (?quiz=business-system)
+  const params = new URLSearchParams(window.location.search);
+  const preset = params.get("quiz");
+  if (preset) {
+    openQuiz(preset);
+  }
+</script>
+
+<style>
+  .quiz-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: 1.15rem 1.25rem;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .quiz-cta[hidden],
+  .quiz-panel[hidden] {
+    display: none;
+  }
+
+  .quiz-cta-text h3 {
+    font-size: 0.96rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .quiz-cta-text p {
+    font-size: 0.82rem;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0.6rem 1rem;
+    border-radius: 7px;
+    border: 0;
+    background: var(--btn-bg);
+    color: var(--btn-ink);
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.84rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: opacity 0.15s ease;
+  }
+
+  .btn-primary:hover {
+    opacity: 0.9;
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0.6rem 1rem;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.84rem;
+    font-weight: 500;
+    transition: border-color 0.15s ease;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--subtle);
+  }
+
+  .btn-full {
+    width: 100%;
+  }
+
+  .quiz-panel {
+    padding: 1.25rem;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .quiz-header h3 {
+    font-size: 0.96rem;
+    font-weight: 600;
+  }
+
+  .quiz-close {
+    background: transparent;
+    border: 0;
+    color: var(--subtle);
+    padding: 4px;
+    display: inline-flex;
+    border-radius: 6px;
+  }
+
+  .quiz-close:hover {
+    color: var(--ink);
+  }
+
+  .quiz-step {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .quiz-step[hidden] {
+    display: none;
+  }
+
+  .quiz-option {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.72rem 0.95rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.85rem;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .quiz-option:hover,
+  .quiz-option.is-selected {
+    border-color: var(--ink);
+    background: var(--pill-bg);
+  }
+
+  .opt-arrow {
+    color: var(--subtle);
+    font-size: 1rem;
+  }
+
+  .quiz-fields {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .field-group input,
+  .field-group textarea {
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 0.84rem;
+    resize: vertical;
+  }
+
+  .quiz-summary {
+    margin: 0.25rem 0;
+    padding: 0.85rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 0.78rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    font-family: inherit;
+  }
+
+  .quiz-send-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .quiz-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 0.25rem;
+  }
+
+  .quiz-nav-btn {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: var(--subtle);
+    font-size: 0.78rem;
+  }
+
+  .quiz-nav-btn:hover {
+    color: var(--ink);
+  }
+
+  @media (max-width: 560px) {
+    .quiz-cta {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .quiz-send-actions {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

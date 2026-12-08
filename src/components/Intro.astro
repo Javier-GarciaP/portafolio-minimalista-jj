@@ -1,125 +1,262 @@
 ---
-import { informacion_basica } from "@cv";
-const { nombre, titulo, imagen, ubicacion, perfiles, correo, telefono } =
-  informacion_basica;
-const direccion = `${ubicacion.ciudad}, ${ubicacion.region}`;
-
+import { Image } from "astro:assets";
+import avatarImg from "@/assets/imagenPorfolio.jpg";
+import { PROFILE, UI_TEXT, type Lang } from "@/data/profile";
 import Seccion from "./Seccion.astro";
-import Mail from "src/icons/Mail.astro";
-import Phone from "src/icons/Phone.astro";
-import GitHub from "src/icons/GitHub.astro";
-import WorldMap from "src/icons/WorldMap.astro";
+import Mail from "@/icons/Mail.astro";
+import Phone from "@/icons/Phone.astro";
+import GitHub from "@/icons/GitHub.astro";
+import WorldMap from "@/icons/WorldMap.astro";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = UI_TEXT[lang];
 ---
 
 <Seccion>
-  <div class="contenedor">
-    <div class="informacion">
-      <h1>{nombre}</h1>
-      <h2>{titulo}</h2>
-      <span><WorldMap /> {direccion}</span>
-      <footer class="no-imprimir">
+  <div class="intro-grid">
+    <div class="intro-info">
+      <h1>{PROFILE.name}</h1>
+      <a
+        href={PROFILE.socials.instagram}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="handle"
+      >
+        {PROFILE.handle}
+      </a>
+      <p class="headline">{PROFILE.headline[lang]}</p>
+
+      <span class="location no-print">
+        <WorldMap />
+        {PROFILE.location[lang]}
+      </span>
+
+      <p class="print-contact print-only">
+        {PROFILE.location[lang]} · {PROFILE.email}<br />
+        {PROFILE.phone} · github.com/Javier-GarciaP
+      </p>
+
+      <footer class="social-row no-print">
         <a
-          href={`mailto:${correo}`}
-          title={`Enviar un correo electrónico a ${nombre} al correo ${correo}`}
-          target="_blank"
-          rel="noopener noreferrer"
+          href={`mailto:${PROFILE.email}`}
+          title={t.tooltips.mail}
+          aria-label={t.tooltips.mail}
         >
           <Mail />
         </a>
         <a
-          href={`tel:${telefono}`}
-          title={`Llamar por teléfono a ${nombre} al número ${telefono}`}
-          target="_blank"
-          rel="noopener noreferrer"
+          href={`tel:${PROFILE.phone.replace(/\s+/g, "")}`}
+          title={t.tooltips.phone}
+          aria-label={t.tooltips.phone}
         >
           <Phone />
         </a>
-
         <a
-          href={perfiles[0].url}
-          title={`Visitar el perfil de ${perfiles[0].usuario} en ${perfiles[0].red}`}
+          href={PROFILE.socials.github}
           target="_blank"
           rel="noopener noreferrer"
+          title={t.tooltips.github}
+          aria-label={t.tooltips.github}
         >
           <GitHub />
         </a>
-      </footer>
-      <footer class="imprimir">
-        
+        <a
+          href={PROFILE.socials.instagram}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={t.tooltips.instagram}
+          aria-label={t.tooltips.instagram}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+        </a>
+        <a
+          href={PROFILE.socials.tiktok}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={t.tooltips.tiktok}
+          aria-label={t.tooltips.tiktok}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"></path>
+          </svg>
+        </a>
+        <button
+          type="button"
+          class="icon-btn"
+          data-print-cv
+          title={t.tooltips.print}
+          aria-label={t.tooltips.print}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9V2h12v7"></path>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+        </button>
       </footer>
     </div>
-    <figure>
-      <img src={imagen} alt={nombre} />
+
+    <figure class="avatar-wrap">
+      <Image
+        src={avatarImg}
+        alt={PROFILE.name}
+        width={250}
+        height={250}
+        loading="eager"
+        class="avatar"
+      />
     </figure>
   </div>
 </Seccion>
 
+<script>
+  document.querySelectorAll("[data-print-cv]").forEach((btn) => {
+    btn.addEventListener("click", () => window.print());
+  });
+</script>
+
 <style>
-  .contenedor {
+  .intro-grid {
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 1.5rem;
   }
 
-  .informacion {
+  .intro-info {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    padding-right: 32px;
-  }
-
-  figure img {
-    aspect-ratio: 1/1;
-    object-fit: cover;
-    width: 125px;
-    border-radius: 32px;
+    gap: 0.45rem;
+    min-width: 0;
+    flex: 1;
   }
 
   h1 {
     font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
   }
 
-  h2 {
-    color: #444;
+  .handle {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent);
+    width: fit-content;
+  }
+
+  .handle:hover {
+    text-decoration: underline;
+  }
+
+  .headline {
+    font-family: system-ui, -apple-system, sans-serif;
+    color: var(--muted);
     font-weight: 500;
-    font-size: 1.1rem;
+    font-size: 0.98rem;
+    line-height: 1.4;
     text-wrap: balance;
   }
 
-  span {
-    color: #666;
-    display: flex;
+  .location {
+    color: var(--subtle);
+    display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
-    font-size: 0.85rem;
-    letter-spacing: -0.05rem;
+    gap: 0.35rem;
+    font-size: 0.82rem;
   }
 
-  footer {
-    color: #555;
-    font-size: 0.65rem;
+  .social-row {
     display: flex;
-    gap: 4px;
-    margin-top: 8px;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 0.45rem;
   }
 
-  footer a {
-    color: #777;
+  .social-row a,
+  .social-row .icon-btn {
+    color: var(--muted);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid #eee;
-    padding: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 0;
     height: 32px;
     width: 32px;
     border-radius: 6px;
-    transition: all 0.3s ease;
+    transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
   }
 
-  footer a:hover {
-    background: #eee;
-    border: 1px solid #ddd;
+  .social-row a:hover,
+  .social-row .icon-btn:hover {
+    color: var(--ink);
+    background: var(--pill-bg);
+    border-color: var(--subtle);
+  }
+
+  .avatar-wrap {
+    flex-shrink: 0;
+  }
+
+  .avatar {
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    width: 125px;
+    height: 125px;
+    border-radius: 32px;
+    border: 1px solid var(--border);
+    display: block;
+  }
+
+  .print-contact {
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--subtle);
+  }
+
+  @media (max-width: 600px) {
+    .intro-grid {
+      flex-direction: column-reverse;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .avatar {
+      width: 96px;
+      height: 96px;
+      border-radius: 24px;
+    }
+  }
+
+  @media print {
+    .intro-grid {
+      flex-direction: row;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    h1 {
+      font-size: 1.7rem;
+    }
+
+    .headline {
+      font-size: 0.88rem;
+    }
+
+    .avatar {
+      width: 88px;
+      height: 88px;
+      border-radius: 22px;
+    }
   }
 </style>

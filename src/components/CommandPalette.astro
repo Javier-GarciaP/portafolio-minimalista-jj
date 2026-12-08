@@ -1,0 +1,470 @@
+---
+import { PROFILE, UI_TEXT, type Lang } from "@/data/profile";
+import { PROJECTS } from "@/data/projects";
+
+interface Props {
+  lang: Lang;
+  otherLangHref: string;
+}
+
+const { lang, otherLangHref } = Astro.props;
+const t = UI_TEXT[lang].palette;
+const prefix = lang === "en" ? "/en" : "";
+
+const commandItems = [
+  {
+    group: t.actions,
+    id: "print",
+    label: t.print,
+    icon: "printer",
+    keys: ["Ctrl", "P"],
+    action: "print",
+  },
+  {
+    group: t.actions,
+    id: "quiz",
+    label: t.quiz,
+    icon: "quiz",
+    keys: ["Ctrl", "Q"],
+    action: "quiz",
+  },
+  {
+    group: t.actions,
+    id: "theme",
+    label: t.theme,
+    icon: "theme",
+    keys: ["Ctrl", "T"],
+    action: "theme",
+  },
+  {
+    group: t.actions,
+    id: "lang",
+    label: t.lang,
+    icon: "lang",
+    keys: ["Ctrl", "L"],
+    href: otherLangHref,
+  },
+  ...PROJECTS.map((p) => ({
+    group: t.projects,
+    id: `proj-${p.slug}`,
+    label: p.name,
+    icon: "project",
+    keys: [] as string[],
+    href: `${prefix}/proyectos/${p.slug}`,
+  })),
+  {
+    group: t.social,
+    id: "instagram",
+    label: t.instagram,
+    icon: "instagram",
+    keys: ["Ctrl", "I"],
+    href: PROFILE.socials.instagram,
+    external: true,
+  },
+  {
+    group: t.social,
+    id: "tiktok",
+    label: t.tiktok,
+    icon: "tiktok",
+    keys: ["Ctrl", "M"],
+    href: PROFILE.socials.tiktok,
+    external: true,
+  },
+  {
+    group: t.social,
+    id: "github",
+    label: t.github,
+    icon: "github",
+    keys: ["Ctrl", "G"],
+    href: PROFILE.socials.github,
+    external: true,
+  },
+];
+
+const groups = [t.actions, t.social, t.projects];
+---
+
+<div class="kbd-footer no-print">
+  <button type="button" class="kbd-trigger" data-open-palette>
+    <span>{t.hintBefore}</span>
+    <kbd>Ctrl</kbd>
+    <kbd>K</kbd>
+    <span>{t.hintAfter}</span>
+  </button>
+</div>
+
+<div class="palette-backdrop no-print" id="cmd-palette" hidden role="dialog" aria-modal="true" aria-label={t.placeholder}>
+  <div class="palette-dialog">
+    <div class="palette-search-row">
+      <input
+        type="text"
+        id="cmd-search"
+        class="palette-input"
+        placeholder={t.placeholder}
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </div>
+
+    <div class="palette-list" id="cmd-list" role="listbox">
+      {
+        groups.map((groupName) => {
+          const items = commandItems.filter((i) => i.group === groupName);
+          return (
+            <div class="palette-group" data-group={groupName}>
+              <div class="palette-group-title">{groupName}</div>
+              {items.map((item) => (
+                <button
+                  type="button"
+                  class="palette-item"
+                  role="option"
+                  data-cmd-item
+                  data-label={item.label.toLowerCase()}
+                  data-action={item.action ?? ""}
+                  data-href={item.href ?? ""}
+                  data-external={item.external ? "true" : "false"}
+                >
+                  <span class="palette-item-left">
+                    {item.icon === "printer" && (
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                    )}
+                    {item.icon === "quiz" && (
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    )}
+                    {item.icon === "theme" && (
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>
+                    )}
+                    {item.icon === "lang" && (
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                    )}
+                    {item.icon === "instagram" && (
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                    )}
+                    {item.icon === "tiktok" && (
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
+                    )}
+                    {item.icon === "github" && (
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.9 1.57 2.36 1.12 2.94.86.09-.67.35-1.12.63-1.38-2.22-.26-4.55-1.14-4.55-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05A9.3 9.3 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z"/></svg>
+                    )}
+                    {item.icon === "project" && (
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                    )}
+                    <span>{item.label}</span>
+                  </span>
+                  {item.keys.length > 0 && (
+                    <span class="palette-keys">
+                      {item.keys.map((k) => (
+                        <kbd>{k}</kbd>
+                      ))}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          );
+        })
+      }
+      <p class="palette-empty" id="cmd-empty" hidden>{t.empty}</p>
+    </div>
+
+    <div class="palette-footer">
+      <span class="palette-hint"><kbd>↵</kbd> {t.select}</span>
+      <span class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> {t.navigate}</span>
+      <span class="palette-hint"><kbd>Esc</kbd> {t.close}</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  const backdrop = document.getElementById("cmd-palette");
+  const input = document.getElementById("cmd-search") as HTMLInputElement | null;
+  const emptyEl = document.getElementById("cmd-empty");
+  const items = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-cmd-item]"));
+  const groups = Array.from(document.querySelectorAll<HTMLElement>(".palette-group"));
+
+  let selectedIndex = 0;
+
+  function visibleItems() {
+    return items.filter((el) => !el.hidden);
+  }
+
+  function updateSelection(nextIdx: number) {
+    const visible = visibleItems();
+    if (visible.length === 0) {
+      selectedIndex = -1;
+      return;
+    }
+    selectedIndex = (nextIdx + visible.length) % visible.length;
+    items.forEach((el) => el.classList.remove("is-selected"));
+    const active = visible[selectedIndex];
+    if (active) {
+      active.classList.add("is-selected");
+      active.scrollIntoView({ block: "nearest" });
+    }
+  }
+
+  function filterItems(query: string) {
+    const q = query.trim().toLowerCase();
+    items.forEach((el) => {
+      const label = el.dataset.label ?? "";
+      el.hidden = q !== "" && !label.includes(q);
+    });
+    groups.forEach((g) => {
+      const hasVisible = Array.from(g.querySelectorAll<HTMLButtonElement>("[data-cmd-item]")).some(
+        (el) => !el.hidden
+      );
+      g.hidden = !hasVisible;
+    });
+    if (emptyEl) emptyEl.hidden = visibleItems().length > 0;
+    updateSelection(0);
+  }
+
+  function openPalette() {
+    if (!backdrop || !input) return;
+    backdrop.hidden = false;
+    input.value = "";
+    filterItems("");
+    requestAnimationFrame(() => input.focus());
+  }
+
+  function closePalette() {
+    if (!backdrop) return;
+    backdrop.hidden = true;
+  }
+
+  function runItem(el: HTMLButtonElement) {
+    closePalette();
+    const action = el.dataset.action;
+    const href = el.dataset.href;
+    const external = el.dataset.external === "true";
+
+    if (action === "print") {
+      setTimeout(() => window.print(), 60);
+      return;
+    }
+    if (action === "theme") {
+      window.dispatchEvent(new CustomEvent("portfolio:toggle-theme"));
+      return;
+    }
+    if (action === "quiz") {
+      window.dispatchEvent(new CustomEvent("portfolio:open-quiz"));
+      return;
+    }
+    if (href) {
+      if (external) {
+        window.open(href, "_blank", "noopener,noreferrer");
+      } else {
+        window.location.href = href;
+      }
+    }
+  }
+
+  document.querySelectorAll("[data-open-palette]").forEach((btn) => {
+    btn.addEventListener("click", openPalette);
+  });
+
+  backdrop?.addEventListener("click", (e) => {
+    if (e.target === backdrop) closePalette();
+  });
+
+  input?.addEventListener("input", () => filterItems(input.value));
+
+  items.forEach((el) => {
+    el.addEventListener("mouseenter", () => {
+      const idx = visibleItems().indexOf(el);
+      if (idx >= 0) updateSelection(idx);
+    });
+    el.addEventListener("click", () => runItem(el));
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (backdrop?.hidden) openPalette();
+      else closePalette();
+      return;
+    }
+
+    if (backdrop && !backdrop.hidden) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closePalette();
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        updateSelection(selectedIndex + 1);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        updateSelection(selectedIndex - 1);
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        const active = visibleItems()[selectedIndex];
+        if (active) runItem(active);
+      }
+    }
+  });
+</script>
+
+<style>
+  .kbd-footer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    display: flex;
+    justify-content: center;
+    padding: 0.7rem 1rem;
+    background: color-mix(in srgb, var(--bg) 72%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+  }
+
+  .kbd-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+    background: color-mix(in srgb, var(--surface) 78%, transparent);
+    color: var(--subtle);
+    font-size: 0.78rem;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+
+  .kbd-trigger:hover {
+    border-color: var(--subtle);
+    color: var(--ink);
+  }
+
+  .kbd-trigger kbd,
+  .palette-keys kbd,
+  .palette-hint kbd {
+    font-family: inherit;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--pill-bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .palette-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 12vh 1rem 1rem;
+  }
+
+  .palette-backdrop[hidden] {
+    display: none;
+  }
+
+  .palette-dialog {
+    width: 100%;
+    max-width: 600px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+
+  .palette-search-row {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .palette-input {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font-size: 0.98rem;
+    padding: 1rem 1.25rem;
+    outline: none;
+  }
+
+  .palette-input::placeholder {
+    color: var(--subtle);
+  }
+
+  .palette-list {
+    max-height: 360px;
+    overflow-y: auto;
+    padding: 0.5rem 0;
+  }
+
+  .palette-group {
+    padding: 0.25rem 0;
+  }
+
+  .palette-group-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 0.35rem 1.25rem;
+  }
+
+  .palette-item {
+    width: 100%;
+    border: 0;
+    border-left: 3px solid transparent;
+    background: transparent;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.65rem 1.25rem 0.65rem calc(1.25rem - 3px);
+    font-size: 0.88rem;
+    text-align: left;
+    transition: background 0.1s ease;
+  }
+
+  .palette-item.is-selected {
+    background: var(--surface-hover);
+    border-left-color: var(--ink);
+  }
+
+  .palette-item-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .palette-keys {
+    display: inline-flex;
+    gap: 4px;
+  }
+
+  .palette-empty {
+    padding: 1.5rem;
+    text-align: center;
+    color: var(--subtle);
+  }
+
+  .palette-footer {
+    border-top: 1px solid var(--border);
+    padding: 0.65rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .palette-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+</style>

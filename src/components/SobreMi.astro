@@ -1,11 +1,14 @@
 ---
+import { PROFILE, UI_TEXT, type Lang } from "@/data/profile";
 import Seccion from "./Seccion.astro";
 
-import { informacion_basica } from "@cv";
-const {resumen} = informacion_basica
+interface Props {
+  lang: Lang;
+}
 
+const { lang } = Astro.props;
 ---
 
-<Seccion titulo="Sobre Mi">
-    <p>{resumen}</p>
+<Seccion titulo={UI_TEXT[lang].sections.about}>
+  <p>{PROFILE.about[lang]}</p>
 </Seccion>

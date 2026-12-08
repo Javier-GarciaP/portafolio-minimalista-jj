@@ -5,7 +5,6 @@
   "compilerOptions": {
     "baseUrl": ".", // Asegúrate de definir la base del proyecto
     "paths": {
-      "@cv": ["./cv.json"],
       "@/*": ["src/*"]
     }
   }

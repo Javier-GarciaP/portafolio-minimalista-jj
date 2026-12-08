@@ -1,19 +1,38 @@
 ---
-const {titulo} = Astro.props
+interface Props {
+  titulo?: string;
+  id?: string;
+  className?: string;
+}
+
+const { titulo, id, className = "" } = Astro.props;
 ---
 
-<section>
-	{titulo && <h2>{titulo}</h2>}
-	<slot/>
+<section id={id} class={`section-block ${className}`}>
+  {titulo && <h2 class="section-title">{titulo}</h2>}
+  <slot />
 </section>
 
 <style>
-	section{
-		max-width: 700px;
-		margin: 0 auto 42px;
-	}	
+  .section-block {
+    margin: 0 auto 2.75rem;
+  }
 
-	h2{
-		margin-bottom: 17px;
-	}
+  .section-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+  }
+
+  @media print {
+    .section-block {
+      margin: 0 0 1.25rem;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      margin-bottom: 0.55rem;
+    }
+  }
 </style>

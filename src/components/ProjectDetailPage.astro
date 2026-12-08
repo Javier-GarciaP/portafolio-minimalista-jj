@@ -1,0 +1,575 @@
+---
+import { UI_TEXT, type Lang } from "@/data/profile";
+import { getNextProject, type Project } from "@/data/projects";
+import Layout from "@/layouts/Layout.astro";
+import TopControls from "@/components/TopControls.astro";
+import CommandPalette from "@/components/CommandPalette.astro";
+
+interface Props {
+  lang: Lang;
+  project: Project;
+}
+
+const { lang, project } = Astro.props;
+const t = UI_TEXT[lang].detail;
+const prefix = lang === "en" ? "/en" : "";
+const homeHref = lang === "en" ? "/en/" : "/";
+const esHref = `/proyectos/${project.slug}`;
+const enHref = `/en/proyectos/${project.slug}`;
+const otherLangHref = lang === "es" ? enHref : esHref;
+const nextProject = getNextProject(project.slug);
+
+const heroCapture = project.captures[0];
+const extraCaptures = project.captures.slice(1);
+---
+
+<Layout
+  lang={lang}
+  title={`${project.name} — José Javier García`}
+  description={project.summary[lang]}
+>
+  <main class="page-shell">
+    <TopControls
+      lang={lang}
+      esHref={esHref}
+      enHref={enHref}
+      backHref={homeHref}
+      backLabel={t.back}
+    />
+
+    <header class="case-header">
+      <p class="case-kicker">
+        {project.metaLabel[lang]} · {project.period[lang]}
+      </p>
+      <div class="case-title-row">
+        <h1>{project.name}</h1>
+        {project.active && <span class="status-dot" aria-hidden="true" />}
+      </div>
+      <p class="case-lead">{project.summary[lang]}</p>
+
+      <div class="case-meta-row">
+        <div class="case-tags">
+          {project.tags[lang].map((tag) => <span class="tag-pill">{tag}</span>)}
+          {!project.repoUrl && <span class="tag-pill">{t.privateCode}</span>}
+        </div>
+        <div class="case-links">
+          {
+            project.repoUrl && (
+              <a
+                href={project.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="ext-link"
+              >
+                {t.viewRepo} ↗
+              </a>
+            )
+          }
+          {
+            project.siteUrl && (
+              <a
+                href={project.siteUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="ext-link"
+              >
+                {t.visitSite} ↗
+              </a>
+            )
+          }
+        </div>
+      </div>
+    </header>
+
+    <!-- Captura principal a primera instancia -->
+    {
+      heroCapture && (
+        <figure class="hero-capture">
+          <button
+            type="button"
+            class="capture-trigger"
+            data-lightbox-src={heroCapture.src}
+            data-lightbox-caption={heroCapture.caption[lang]}
+            aria-label={`${heroCapture.caption[lang]} — ${t.expandHint}`}
+          >
+            <img
+              src={heroCapture.src}
+              alt={heroCapture.alt[lang]}
+              loading="eager"
+              decoding="async"
+            />
+          </button>
+          <figcaption>
+            <span>{heroCapture.caption[lang]}</span>
+            <span class="hint">{t.expandHint}</span>
+          </figcaption>
+        </figure>
+      )
+    }
+
+    <!-- 01 · Propósito -->
+    <section class="case-section">
+      <h2>{t.purpose}</h2>
+      <p>{project.purpose[lang]}</p>
+    </section>
+
+    <!-- 02 · Arquitectura y diagrama SVG -->
+    <section class="case-section">
+      <h2>{t.architecture}</h2>
+      <div class="arch-flow" aria-label={t.architecture}>
+        {
+          project.architecture.diagram.map((node, i) => (
+            <>
+              <div class="arch-node">
+                <strong>{node.title}</strong>
+                <span>{node.subtitle[lang]}</span>
+              </div>
+              {i < project.architecture.diagram.length - 1 && (
+                <span class="arch-arrow" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </span>
+              )}
+            </>
+          ))
+        }
+      </div>
+
+      <ul class="arch-points">
+        {project.architecture.points[lang].map((pt) => <li>{pt}</li>)}
+      </ul>
+    </section>
+
+    <!-- 03 · Diseño UX/UI -->
+    <section class="case-section">
+      <h2>{t.design}</h2>
+      <p>{project.design[lang]}</p>
+    </section>
+
+    <!-- 04 · Otras pantallas del sistema -->
+    {
+      extraCaptures.length > 0 && (
+        <section class="case-section">
+          <h2>{t.screens}</h2>
+          <div class="extra-grid">
+            {extraCaptures.map((cap) => (
+              <figure class="extra-card">
+                <button
+                  type="button"
+                  class="capture-trigger"
+                  data-lightbox-src={cap.src}
+                  data-lightbox-caption={cap.caption[lang]}
+                  aria-label={`${cap.caption[lang]} — ${t.expandHint}`}
+                >
+                  <img
+                    src={cap.src}
+                    alt={cap.alt[lang]}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+                <figcaption>{cap.caption[lang]}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <!-- CTA contextual hacia el quiz -->
+    <aside class="case-cta no-print">
+      <div>
+        <h3>{t.ctaTitle}</h3>
+        <p>{t.ctaSubtitle}</p>
+      </div>
+      <a href={`${homeHref}?quiz=${project.quizCategory}#contacto`} class="btn-primary">
+        <span>{t.ctaButton}</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </aside>
+
+    <!-- Siguiente proyecto -->
+    <nav class="next-nav no-print" aria-label={t.nextProject}>
+      <a href={`${prefix}/proyectos/${nextProject.slug}`} class="next-link">
+        <span class="next-label">{t.nextProject}</span>
+        <span class="next-name">{nextProject.name} →</span>
+      </a>
+    </nav>
+
+    <CommandPalette lang={lang} otherLangHref={otherLangHref} />
+  </main>
+
+  <!-- Lightbox limpio para capturas -->
+  <div class="lightbox no-print" id="lightbox" hidden role="dialog" aria-modal="true">
+    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Cerrar">×</button>
+    <figure class="lightbox-figure">
+      <img id="lightbox-img" src="" alt="" />
+      <figcaption id="lightbox-cap"></figcaption>
+    </figure>
+  </div>
+</Layout>
+
+<script>
+  const lb = document.getElementById("lightbox");
+  const lbImg = document.getElementById("lightbox-img") as HTMLImageElement | null;
+  const lbCap = document.getElementById("lightbox-cap");
+  const lbClose = document.getElementById("lightbox-close");
+
+  function closeLightbox() {
+    if (lb) lb.hidden = true;
+  }
+
+  document.querySelectorAll<HTMLButtonElement>("[data-lightbox-src]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!lb || !lbImg || !lbCap) return;
+      lbImg.src = btn.dataset.lightboxSrc ?? "";
+      lbImg.alt = btn.dataset.lightboxCaption ?? "";
+      lbCap.textContent = btn.dataset.lightboxCaption ?? "";
+      lb.hidden = false;
+    });
+  });
+
+  lbClose?.addEventListener("click", closeLightbox);
+  lb?.addEventListener("click", (e) => {
+    if (e.target === lb) closeLightbox();
+  });
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && lb && !lb.hidden) closeLightbox();
+  });
+</script>
+
+<style>
+  .case-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+
+  .case-kicker {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .case-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  h1 {
+    font-size: 2.1rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--green);
+  }
+
+  .case-lead {
+    font-size: 0.96rem;
+    line-height: 1.6;
+  }
+
+  .case-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
+  }
+
+  .case-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tag-pill {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.72rem;
+    font-weight: 500;
+    padding: 3px 9px;
+    border-radius: 5px;
+    background: var(--pill-bg);
+    color: var(--muted);
+  }
+
+  .case-links {
+    display: inline-flex;
+    gap: 1rem;
+  }
+
+  .ext-link {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .ext-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .hero-capture {
+    margin: 0 0 2.5rem;
+  }
+
+  .capture-trigger {
+    width: 100%;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--surface);
+    display: block;
+    transition: border-color 0.15s ease;
+  }
+
+  .capture-trigger:hover {
+    border-color: var(--subtle);
+  }
+
+  .capture-trigger img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .hero-capture figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.55rem;
+    font-size: 0.76rem;
+    color: var(--subtle);
+  }
+
+  .case-section {
+    margin-bottom: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .case-section h2 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .arch-flow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .arch-node {
+    flex: 1;
+    padding: 0.85rem;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .arch-node strong {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.84rem;
+    color: var(--ink);
+  }
+
+  .arch-node span {
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+
+  .arch-arrow {
+    color: var(--accent);
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .arch-points {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding-left: 1rem;
+    list-style: disc;
+  }
+
+  .arch-points li {
+    color: var(--muted);
+    font-size: 0.86rem;
+    line-height: 1.6;
+  }
+
+  .extra-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .extra-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .extra-card figcaption {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .case-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: 1.15rem 1.25rem;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    margin: 2.5rem 0 1.75rem;
+  }
+
+  .case-cta h3 {
+    font-size: 0.96rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .case-cta p {
+    font-size: 0.82rem;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0.6rem 1rem;
+    border-radius: 7px;
+    background: var(--btn-bg);
+    color: var(--btn-ink);
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.84rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .next-nav {
+    border-top: 1px solid var(--border);
+    padding-top: 1.25rem;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .next-link {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+  }
+
+  .next-label {
+    font-size: 0.74rem;
+    color: var(--subtle);
+  }
+
+  .next-name {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .next-link:hover .next-name {
+    text-decoration: underline;
+  }
+
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(0, 0, 0, 0.88);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  .lightbox[hidden] {
+    display: none;
+  }
+
+  .lightbox-close {
+    position: fixed;
+    top: 1rem;
+    right: 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    font-size: 1.35rem;
+    line-height: 1;
+  }
+
+  .lightbox-figure {
+    max-width: 1100px;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .lightbox-figure img {
+    max-width: 100%;
+    max-height: 80vh;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+
+  .lightbox-figure figcaption {
+    color: #e4e4e7;
+    font-size: 0.84rem;
+  }
+
+  @media (max-width: 600px) {
+    .arch-flow {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .arch-arrow {
+      transform: rotate(90deg);
+      justify-content: center;
+    }
+
+    .extra-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .case-cta {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

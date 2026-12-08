@@ -1,0 +1,34 @@
+---
+import type { Lang } from "@/data/profile";
+import Layout from "@/layouts/Layout.astro";
+import TopControls from "@/components/TopControls.astro";
+import Intro from "@/components/Intro.astro";
+import SobreMi from "@/components/SobreMi.astro";
+import Experiencia from "@/components/Experiencia.astro";
+import Proyectos from "@/components/Proyectos.astro";
+import Habilidades from "@/components/Habilidades.astro";
+import Educacion from "@/components/Educacion.astro";
+import ContactQuiz from "@/components/ContactQuiz.astro";
+import CommandPalette from "@/components/CommandPalette.astro";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const otherLangHref = lang === "es" ? "/en/" : "/";
+---
+
+<Layout lang={lang}>
+  <main class="page-shell">
+    <TopControls lang={lang} esHref="/" enHref="/en/" />
+    <Intro lang={lang} />
+    <SobreMi lang={lang} />
+    <Experiencia lang={lang} />
+    <Proyectos lang={lang} />
+    <Habilidades lang={lang} />
+    <Educacion lang={lang} />
+    <ContactQuiz lang={lang} />
+    <CommandPalette lang={lang} otherLangHref={otherLangHref} />
+  </main>
+</Layout>

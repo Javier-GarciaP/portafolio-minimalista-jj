@@ -1,9 +1,353 @@
 ---
+import { UI_TEXT, type Lang } from "@/data/profile";
+import { PROJECTS, type ProjectCategory } from "@/data/projects";
 import Seccion from "./Seccion.astro";
+import GitHub from "@/icons/GitHub.astro";
 
+interface Props {
+  lang: Lang;
+}
 
+const { lang } = Astro.props;
+const t = UI_TEXT[lang];
+const prefix = lang === "en" ? "/en" : "";
+
+const categories: ProjectCategory[] = ["client", "social", "open"];
+const counts = {
+  all: PROJECTS.length,
+  client: PROJECTS.filter((p) => p.category === "client").length,
+  social: PROJECTS.filter((p) => p.category === "social").length,
+  open: PROJECTS.filter((p) => p.category === "open").length,
+};
+
+const cvProjects = PROJECTS.filter((p) => p.featuredInCv);
 ---
 
-<Seccion titulo="Proyectos">
-    
+<!-- Vista web interactiva con filtros y efecto foco -->
+<Seccion titulo={t.sections.projects} id="proyectos" className="no-print">
+  <div class="filter-bar" role="tablist" aria-label={t.sections.projects}>
+    <button type="button" class="filter-pill is-active" data-filter="all" role="tab" aria-selected="true">
+      {t.filters.all} ({counts.all})
+    </button>
+    <button type="button" class="filter-pill" data-filter="client" role="tab" aria-selected="false">
+      {t.filters.client} ({counts.client})
+    </button>
+    <button type="button" class="filter-pill" data-filter="social" role="tab" aria-selected="false">
+      {t.filters.social} ({counts.social})
+    </button>
+    <button type="button" class="filter-pill" data-filter="open" role="tab" aria-selected="false">
+      {t.filters.open} ({counts.open})
+    </button>
+  </div>
+
+  <div class="projects-groups">
+    {
+      categories.map((cat) => {
+        const items = PROJECTS.filter((p) => p.category === cat);
+        return (
+          <div class="project-group" data-project-group={cat}>
+            <h3 class="group-heading">{t.groupTitles[cat]}</h3>
+            <ul class="project-list">
+              {items.map((p) => (
+                <li class="project-row" data-project-cat={p.category}>
+                  <div class="project-top">
+                    <a href={`${prefix}/proyectos/${p.slug}`} class="project-main-link">
+                      <span class="project-title-wrap">
+                        <span class="project-name">{p.name}</span>
+                        {p.active && <span class="status-dot" aria-hidden="true" />}
+                      </span>
+                    </a>
+                    <div class="project-actions">
+                      {p.repoUrl && (
+                        <a
+                          href={p.repoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="repo-icon"
+                          title={`GitHub · ${p.name}`}
+                          aria-label={`GitHub ${p.name}`}
+                        >
+                          <GitHub />
+                        </a>
+                      )}
+                      <a
+                        href={`${prefix}/proyectos/${p.slug}`}
+                        class="arrow-link"
+                        aria-label={p.name}
+                      >
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M7 17 17 7"></path>
+                          <path d="M7 7h10v10"></path>
+                        </svg>
+                      </a>
+                    </div>
+                  </div>
+
+                  <a href={`${prefix}/proyectos/${p.slug}`} class="project-body-link">
+                    <p class="project-desc">{p.summary[lang]}</p>
+                    <div class="project-tags">
+                      {p.tags[lang].map((tag) => (
+                        <span class="tag-pill">{tag}</span>
+                      ))}
+                    </div>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })
+    }
+  </div>
 </Seccion>
+
+<!-- Vista CV imprimible: solo los 3 proyectos destacados, orden limpio y natural -->
+<Seccion titulo={t.sections.cvProjects} className="print-only">
+  <ul class="cv-projects-list">
+    {
+      cvProjects.map((p) => (
+        <li class="cv-project-item">
+          <div class="cv-project-head">
+            <h3>{p.name}</h3>
+            <span>{p.metaLabel[lang]} · {p.period[lang]}</span>
+          </div>
+          <p>{p.cvSummary[lang]}</p>
+          <div class="project-tags">
+            {p.cvTags.map((tag) => (
+              <span class="tag-pill">{tag}</span>
+            ))}
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</Seccion>
+
+<script>
+  const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-filter]"));
+  const groups = Array.from(document.querySelectorAll<HTMLElement>("[data-project-group]"));
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const selected = btn.dataset.filter ?? "all";
+      filterBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      });
+
+      groups.forEach((g) => {
+        const cat = g.dataset.projectGroup;
+        g.hidden = selected !== "all" && cat !== selected;
+      });
+    });
+  });
+</script>
+
+<style>
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 1.75rem;
+  }
+
+  .filter-pill {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    transition: all 0.15s ease;
+  }
+
+  .filter-pill:hover {
+    color: var(--ink);
+    border-color: var(--subtle);
+  }
+
+  .filter-pill.is-active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .projects-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 2.25rem;
+  }
+
+  .project-group[hidden] {
+    display: none;
+  }
+
+  .group-heading {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--subtle);
+    margin-bottom: 1.15rem;
+  }
+
+  .project-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+  }
+
+  .project-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    transition: opacity 0.2s ease;
+  }
+
+  /* Efecto foco editorial en desktop */
+  @media (hover: hover) {
+    .project-list:hover .project-row {
+      opacity: 0.5;
+    }
+    .project-list .project-row:hover {
+      opacity: 1;
+    }
+  }
+
+  .project-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .project-main-link {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .project-title-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .project-name {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .project-row:hover .project-name {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--green);
+    display: inline-block;
+  }
+
+  .project-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--subtle);
+  }
+
+  .repo-icon,
+  .arrow-link {
+    display: inline-flex;
+    align-items: center;
+    color: var(--subtle);
+    transition: color 0.15s ease, transform 0.15s ease;
+  }
+
+  .repo-icon:hover,
+  .project-row:hover .arrow-link {
+    color: var(--ink);
+  }
+
+  .project-row:hover .arrow-link {
+    transform: translate(2px, -2px);
+  }
+
+  .project-body-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .project-desc {
+    font-size: 0.85rem;
+    line-height: 1.55;
+  }
+
+  .project-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tag-pill {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.72rem;
+    font-weight: 500;
+    padding: 3px 9px;
+    border-radius: 5px;
+    background: var(--pill-bg);
+    color: var(--muted);
+  }
+
+  /* Impresión CV */
+  .cv-projects-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+  }
+
+  .cv-project-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .cv-project-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .cv-project-head h3 {
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+
+  .cv-project-head span {
+    font-size: 0.74rem;
+    color: var(--subtle);
+    white-space: nowrap;
+  }
+
+  @media print {
+    .cv-project-item p {
+      font-size: 0.78rem;
+      line-height: 1.45;
+    }
+
+    .tag-pill {
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      color: #18181b;
+    }
+  }
+</style>

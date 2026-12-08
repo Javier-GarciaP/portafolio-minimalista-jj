@@ -1,62 +1,99 @@
 ---
+import { PROFILE, UI_TEXT, type Lang } from "@/data/profile";
 import Seccion from "./Seccion.astro";
-import { habilidades } from "@cv";
+import TechIcon from "./TechIcon.astro";
 
-import HTML from "@/icons/html.astro";
-import CSS from "@/icons/css.astro";
-import JavaScript from "@/icons/javascript.astro";
-import React from "@/icons/react.astro";
-import MySQL from "@/icons/sql.astro";
-import Git from "@/icons/git.astro";
-import GitHub from "@/icons/GitHub.astro";
-import Bootstrap from "@/icons/bootstrap.astro";
-import Java from "@/icons/java.astro";
+interface Props {
+  lang: Lang;
+}
 
-const SKILLS_ICONS: Record<string, any> = {
-  HTML,
-  CSS,
-  JavaScript,
-  Bootstrap,
-  Java,
-  MySQL,
-  Git,
-  GitHub,
-  React,
-};
+const { lang } = Astro.props;
+const t = UI_TEXT[lang];
 ---
 
-<Seccion titulo="Habilidades">
-  <ul>
+<!-- Habilidades blandas en pastillas (web) -->
+<Seccion titulo={t.sections.softSkills} className="no-print">
+  <ul class="pill-list">
     {
-      habilidades.map(({ nombre }) => {
-        const Icon = SKILLS_ICONS[nombre];
+      PROFILE.softSkills[lang].map((skill) => (
+        <li class="pill">{skill}</li>
+      ))
+    }
+  </ul>
+</Seccion>
 
-        return (
-          <li>
-            {Icon && <Icon />} <span>{nombre}</span>
-          </li>
-        );
-      })
+<!-- Habilidades con descripción (solo en CV imprimible) -->
+<Seccion titulo={t.sections.cvSkills} className="print-only">
+  <ul class="cv-skills-list">
+    {
+      PROFILE.cvSkills.map((item) => (
+        <li class="cv-skill-item">
+          <strong>{item.title[lang]}:</strong>
+          <span>{item.description[lang]}</span>
+        </li>
+      ))
+    }
+  </ul>
+</Seccion>
+
+<!-- Tecnologías en pastillas con icono (web + CV imprimible compatible ATS) -->
+<Seccion titulo={t.sections.technologies}>
+  <ul class="pill-list">
+    {
+      PROFILE.technologies.map((tech) => (
+        <li class="pill tech-pill">
+          <TechIcon name={tech.icon} />
+          <span>{tech.name}</span>
+        </li>
+      ))
     }
   </ul>
 </Seccion>
 
 <style>
-  ul {
-    display: inline-flex;
-    gap: 8px;
+  .pill-list {
+    display: flex;
     flex-wrap: wrap;
+    gap: 8px;
   }
 
-  li {
-    display: flex;
+  .pill {
+    display: inline-flex;
     align-items: center;
-    background: #eee;
+    gap: 6px;
+    background: var(--pill-bg);
+    color: var(--ink);
     border-radius: 6px;
-    color: black;
-    font-size: 0.8rem;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.78rem;
     font-weight: 500;
-    gap: 4px;
-    padding: 0.2rem 0.6rem;
+    padding: 5px 10px;
+  }
+
+  .cv-skills-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .cv-skill-item {
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  .cv-skill-item strong {
+    color: var(--ink);
+    display: block;
+    margin-bottom: 1px;
+  }
+
+  @media print {
+    .pill {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      background: #f1f1f3;
+      color: #111111;
+    }
   }
 </style>
